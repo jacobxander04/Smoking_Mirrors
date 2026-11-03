@@ -5,18 +5,24 @@ public enum TreeStage { Seed, Sapling, Tree }
 
 public class Tree : MonoBehaviour
 {
-    private SpriteRenderer seedSprite;
-    private spriteRenderer saplingSprite;
-    private spriteRenderer treeSprite;
-    private GameObject fireEffect;
+    [SerializeField] private SpriteRenderer seedSprite;
+    [SerializeField] private SpriteRenderer saplingSprite;
+    [SerializeField] private SpriteRenderer treeSprite;
+    [SerializeField] private GameObject fireEffect;
 
     public TreeStage Stage { get; private set; } = TreeStage.Seed;
     public bool isOnFire { get; private set; }
 
+    private float stageTimer;
     private float seedToSaplingTime;
     private float saplingToTreeTime;
     private float burnTimer;
     private float burnDownTime;
+
+    private void Awake()
+    {
+        UpdateVisuals();
+    }
 
     private void Update() {
         if (!isOnFire && Stage != TreeStage.Tree){
@@ -40,5 +46,11 @@ public class Tree : MonoBehaviour
         UpdateVisuals();
     }
 
-    
+    private void UpdateVisuals()
+    {
+        if (seedSprite != null) seedSprite.enabled = Stage == TreeStage.Seed;
+        if (saplingSprite != null) saplingSprite.enabled = Stage == TreeStage.Sapling;
+        if (treeSprite != null) treeSprite.enabled = Stage == TreeStage.Tree;
+        if (fireEffect != null) fireEffect.SetActive(isOnFire);
+    }
 }
