@@ -6,43 +6,45 @@ public class TimelineController : MonoBehaviour
 {
     // --- CONFIG ---
     // Timeline
-    private float startValue = 1f;
-    private float endValue = 0f;
+    [SerializeField] private float startValue = 1f;
+    [SerializeField] private float endValue   = 0f;
 
     // Tree Weight
-    private float seedWeight = 0.02f;
-    private float saplingWeight = 0.05f;
-    private float treeWeight = 0.1f; 
-
-    private float burnedDownPenalty = 0.1f;
+    [SerializeField] private float seedWeight        = 0.02f;
+    [SerializeField] private float saplingWeight     = 0.05f;
+    [SerializeField] private float treeWeight        = 0.1f;
+    [SerializeField] private float burnedDownPenalty = 0.1f;
 
     // UI
-    private Slider timelineSlider;
-    private Image timelineFill;
+    [SerializeField] private Slider timelineSlider;
+    [SerializeField] private Image  timelineFill;
 
     // Runtime
     public float Value { get; private set; }
     public event Action<float> OnValueChanged;
 
-    private void Awake() {
+    private void Awake()
+    {
         Value = startValue;
         ApplyToUI();
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
-        // if TreeManager does not exist
-        if (TreeManager.Instance != null) {
-            TreeManager.Instance.OnTreePlanted          += HandlePlanted;
-            TreeManager.Instance.OnTreeStageChanged     += HandleStageChanged;
-            TreeManager.Instance.OnTreeBurnedDown       += HandleBurnedDown;
-        } else {
-            Debug.LogWarning("Timeline Controller.cs: TreeManger not found in scene!");
+        if (TreeManager.Instance != null)
+        {
+            TreeManager.Instance.OnTreePlanted      += HandlePlanted;
+            TreeManager.Instance.OnTreeStageChanged += HandleStageChanged;
+            TreeManager.Instance.OnTreeBurnedDown   += HandleBurnedDown;
+        }
+        else
+        {
+            Debug.LogWarning("TimelineController: TreeManager not found in scene!");
         }
     }
 
-    private void OnDestroy() {
+    private void OnDestroy()
+    {
         if (TreeManager.Instance == null) return;
         TreeManager.Instance.OnTreePlanted      -= HandlePlanted;
         TreeManager.Instance.OnTreeStageChanged -= HandleStageChanged;
@@ -50,8 +52,9 @@ public class TimelineController : MonoBehaviour
     }
 
     // --- HANDLERS ---
-    private void HandlePlanted(Tree tree)   => Nudge(-seedWeight);
-    private void HandleStageChanged(Tree tree, TreeStage stage)
+    private void HandlePlanted(TreeEntity tree) => Nudge(-seedWeight);
+
+    private void HandleStageChanged(TreeEntity tree, TreeStage stage)
     {
         switch (stage)
         {
@@ -59,10 +62,12 @@ public class TimelineController : MonoBehaviour
             case TreeStage.Tree:    Nudge(-treeWeight);    break;
         }
     }
-    private void HandleBurnedDown(Tree tree) => Nudge(+burnedDownPenalty);
+
+    private void HandleBurnedDown(TreeEntity tree) => Nudge(+burnedDownPenalty);
 
     // --- CORE ---
-    private void Nudge (float delta){
+    private void Nudge(float delta)
+    {
         float next = Mathf.Clamp(Value + delta, endValue, startValue);
         if (Mathf.Approximately(next, Value)) return;
         Value = next;
