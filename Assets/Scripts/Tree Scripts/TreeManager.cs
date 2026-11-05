@@ -18,4 +18,8 @@ public class TreeManager : MonoBehaviour
     // --- Fire Event ---
     private float catchFireChancePerSecond = 0.01f;
     private float burnDownTime = 8f;
+
+    // --- RUNTIME ---
+    private readonly List<Tree> trees = new List<Tree>();
+    
 }
