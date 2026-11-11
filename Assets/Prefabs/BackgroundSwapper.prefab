@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4593381458266350725
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4745692005309908947}
+  - component: {fileID: 7304500251953523877}
+  m_Layer: 0
+  m_Name: BackgroundSwapper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4745692005309908947
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4593381458266350725}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.70719, y: 1.68386, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7304500251953523877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4593381458266350725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c96e046692ca544ca210131d8fbbcae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundSwapper
+  timeline: {fileID: 0}
+  backgrounds:
+  - {fileID: -5680288234230874365, guid: 26c76bdf11cb4d944a6243375b3bad7a, type: 3}
+  - {fileID: 4847572460943545564, guid: 7d4fd373401834e489614a5cb64a7b25, type: 3}
+  - {fileID: -2101714013616054617, guid: 935347172731a824cb73842b968ea2da, type: 3}
+  - {fileID: -4569501881906251441, guid: 155da8ccd08b9b5459a5eb5b175944f9, type: 3}
+  - {fileID: 9025167812395271574, guid: 6bc1b4374e38a7348af0efd05d8bd9db, type: 3}
+  backgroundRenderer: {fileID: 0}
+  debugLogs: 1
