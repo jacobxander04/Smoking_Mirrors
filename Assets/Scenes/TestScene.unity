@@ -934,6 +934,40 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &1905293796 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4601030669925797281, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+  m_PrefabInstance: {fileID: 476155283445505117}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1905293799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1905293796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9157645e77d5f484ab9e0b3c6ac74b43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmokeVisual
+  smokeManager: {fileID: 0}
+  targetCamera: {fileID: 0}
+  smokeShader: {fileID: 4800000, guid: 1c826a3fbce96bd48acefa4a507ba3c5, type: 3}
+  minSmoke: 0
+  maxSmoke: 1
+  smokeColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  driftSpeed: 0.15
+  minAlpha: 0.05
+  maxAlpha: 0.95
+  startCoverage: 0.1
+  endCoverage: 1.25
+  edgeSoftness: 0.2
+  smoothing: 3
+  bandBottom: 0
+  sortingOrder: 32000
+  usePreview: 0
+  previewValue: 0.5
 --- !u!224 &1999801319 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7815876995822146070, guid: 6b79a05a4216e8f4091d1c08a3d1a25f, type: 3}
@@ -999,6 +1033,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SmokeManager
       objectReference: {fileID: 0}
+    - target: {fileID: 6272702510074646362, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9052787738207177643, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
       propertyPath: passiveRatePerSecond
       value: 0.05
@@ -1014,7 +1052,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4601030669925797281, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1905293799}
   m_SourcePrefab: {fileID: 100100000, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
 --- !u!1001 &938620972016890518
 PrefabInstance:
