@@ -19,8 +19,19 @@ public class BodyTracking : MonoBehaviour
     public LineRenderer[] skeletonLines;
     [SerializeField] private Vector2 webcamResolution = new Vector2(1280f, 720f);
 
+    [Header("Fire Effects")]
+    [SerializeField] private ParticleSystem fireEffectPrefab;
+    [Tooltip("MediaPipe landmarks that emit fire: 0 is nose, 15 and 16 are wrists.")]
+    [SerializeField] private int[] fireLandmarkIndices = { 0, 15, 16 };
+
+    [Header("Head Placeholder")]
+    [SerializeField] private Transform headPlaceholder;
+    [SerializeField] private float headScaleMultiplier = 1.5f;
+
     private Camera trackingCamera;
     private float trackingDepth;
+    private ParticleSystem[] fireEffects;
+    private bool[] fireEffectVisible;
 
     void Start()
     {
@@ -80,6 +91,8 @@ public class BodyTracking : MonoBehaviour
             skeletonLines[i].positionCount = 2;
             skeletonLines[i].enabled = false;
         }
+
+        CreateFireEffects();
     }
 
     void Update()
@@ -89,8 +102,13 @@ public class BodyTracking : MonoBehaviour
             landmarks.Length != UDPReceiver.PoseLandmarkCount)
         {
             SetSkeletonVisible(false);
+            SetFireEffectsVisible(false);
+            SetHeadPlaceholderVisible(false);
             return;
         }
+
+        UpdateFireEffects(landmarks);
+        UpdateHeadPlaceholder(landmarks);
 
         for (int i = 0; i < skeletonLines.Length; i++)
         {
@@ -119,11 +137,120 @@ public class BodyTracking : MonoBehaviour
             trackingDepth));
     }
 
+    private void UpdateHeadPlaceholder(Vector2[] landmarks)
+    {
+        if (headPlaceholder == null)
+            return;
+
+        Vector2 leftEar = landmarks[7];
+        Vector2 rightEar = landmarks[8];
+        if (!IsLandmarkVisible(leftEar) || !IsLandmarkVisible(rightEar))
+        {
+            SetHeadPlaceholderVisible(false);
+            return;
+        }
+
+        Vector3 leftEarWorld = ToWorldPosition(leftEar);
+        Vector3 rightEarWorld = ToWorldPosition(rightEar);
+        Vector3 centerWorld = (leftEarWorld + rightEarWorld) * 0.5f;
+        float headWidth = Vector3.Distance(leftEarWorld, rightEarWorld);
+
+        headPlaceholder.position = centerWorld;
+        headPlaceholder.localScale = Vector3.one * (headWidth * headScaleMultiplier);
+        SetHeadPlaceholderVisible(true);
+    }
+
+    private void SetHeadPlaceholderVisible(bool visible)
+    {
+        if (headPlaceholder != null && headPlaceholder.gameObject.activeSelf != visible)
+            headPlaceholder.gameObject.SetActive(visible);
+    }
+
     private void SetSkeletonVisible(bool visible)
     {
         for (int i = 0; i < skeletonLines.Length; i++)
         {
             skeletonLines[i].enabled = visible;
+        }
+    }
+
+    private void CreateFireEffects()
+    {
+        if (fireEffectPrefab == null)
+            return;
+
+        if (fireLandmarkIndices == null)
+        {
+            Debug.LogError("BodyTracking fire landmark indices cannot be null.", this);
+            return;
+        }
+
+        fireEffects = new ParticleSystem[fireLandmarkIndices.Length];
+        fireEffectVisible = new bool[fireLandmarkIndices.Length];
+
+        for (int i = 0; i < fireLandmarkIndices.Length; i++)
+        {
+            int landmarkIndex = fireLandmarkIndices[i];
+            if (landmarkIndex < 0 || landmarkIndex >= UDPReceiver.PoseLandmarkCount)
+            {
+                Debug.LogError(
+                    "BodyTracking fire landmark index " + landmarkIndex + " is outside the valid range.",
+                    this);
+                continue;
+            }
+
+            ParticleSystem effect = Instantiate(fireEffectPrefab, transform);
+            effect.name = fireEffectPrefab.name + " (" + landmarkIndex + ")";
+            effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            fireEffects[i] = effect;
+        }
+    }
+
+    private void UpdateFireEffects(Vector2[] landmarks)
+    {
+        if (fireEffects == null)
+            return;
+
+        for (int i = 0; i < fireEffects.Length; i++)
+        {
+            ParticleSystem effect = fireEffects[i];
+            if (effect == null)
+                continue;
+
+            int landmarkIndex = fireLandmarkIndices[i];
+            bool visible = IsLandmarkVisible(landmarks[landmarkIndex]);
+            if (!visible)
+            {
+                if (fireEffectVisible[i])
+                    effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                fireEffectVisible[i] = false;
+                continue;
+            }
+
+            effect.transform.position = ToWorldPosition(landmarks[landmarkIndex]);
+            if (!fireEffectVisible[i])
+                effect.Play(true);
+            fireEffectVisible[i] = true;
+        }
+    }
+
+    private void SetFireEffectsVisible(bool visible)
+    {
+        if (fireEffects == null)
+            return;
+
+        for (int i = 0; i < fireEffects.Length; i++)
+        {
+            ParticleSystem effect = fireEffects[i];
+            if (effect == null || fireEffectVisible[i] == visible)
+                continue;
+
+            if (visible)
+                effect.Play(true);
+            else
+                effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            fireEffectVisible[i] = visible;
         }
     }
 
