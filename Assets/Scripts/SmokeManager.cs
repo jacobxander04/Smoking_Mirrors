@@ -1,8 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class SmokeManager : MonoBehaviour
 {
+    public static SmokeManager Instance { get; private set; }
+
     // --- ACCRUAL ---
     [Header("Accrual")]
     [Tooltip("Smoke value added per second with no fires.")]
@@ -15,6 +18,15 @@ public class SmokeManager : MonoBehaviour
     [Header("Limits")]
     [SerializeField] private float minSmoke = 0f;
     [SerializeField] private float maxSmoke = 1f;
+    [Tooltip("At/above this value, SmokeMaxed becomes true and planting/rain are blocked.")]
+    [SerializeField] private float maxedThreshold = 0.85f;
+
+    // --- FANNING ---
+    [Header("Fanning")]
+    [Tooltip("How much smoke value one fan gesture removes.")]
+    [SerializeField] private float fanPushBackAmount = 0.1f;
+    [Tooltip("Cooldown in seconds between accepted fan pushes.")]
+    [SerializeField] private float fanCooldown = 0.5f;
 
     // --- VISUALS ---
     [Header("Smoke Visuals")]
@@ -32,9 +44,7 @@ public class SmokeManager : MonoBehaviour
     [SerializeField] private float endHalfWidth = 1f;
 
     [Header("Opacity")]
-    [Tooltip("Alpha at smoke=0.")]
     [SerializeField] private float minAlpha = 0.05f;
-    [Tooltip("Alpha at smoke=max.")]
     [SerializeField] private float maxAlpha = 0.95f;
 
     [Header("Debug")]
@@ -42,6 +52,36 @@ public class SmokeManager : MonoBehaviour
 
     // --- RUNTIME ---
     public float Smoke { get; private set; }
+    /// <summary>True when smoke has reached the final stage; blocks plant and rain.</summary>
+    public bool SmokeMaxed { get; private set; }
+
+    private float lastFanTime = -999f;
+
+    /// <summary>
+    /// Fired when a fan gesture is accepted (after cooldown check).
+    /// Argument is the smoke value after the push.
+    /// </summary>
+    public event Action<float> OnFanAccepted;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    private void Start()
+    {
+        ApplyVisuals();
+        UpdateMaxedState();
+
+        if (smokeLeft == null || smokeRight == null || smokeCenter == null)
+            Debug.LogWarning("SmokeManager: missing smokeLeft / smokeRight / smokeCenter reference.");
+    }
 
     private void Update()
     {
@@ -53,30 +93,62 @@ public class SmokeManager : MonoBehaviour
         delta += fireRatePerBurningTree * burning * Time.deltaTime;
         delta -= decayPerTreePerSecond * healthy * Time.deltaTime;
 
-        if (Mathf.Approximately(delta, 0f)) return;
+        if (!Mathf.Approximately(delta, 0f))
+        {
+            float before = Smoke;
+            Smoke = Mathf.Clamp(Smoke + delta, minSmoke, maxSmoke);
+            if (!Mathf.Approximately(before, Smoke))
+                ApplyVisuals();
+        }
 
-        float before = Smoke;
-        Smoke = Mathf.Clamp(Smoke + delta, minSmoke, maxSmoke);
-
-        if (!Mathf.Approximately(before, Smoke))
-            ApplyVisuals();
+        UpdateMaxedState();
 
         if (debugLogs && Time.frameCount % 60 == 0)
-            Debug.Log($"[SmokeManager] Smoke={Smoke:F3}, burning={burning}, healthy={healthy}");
-    }
-
-    private void Start()
-    {
-        ApplyVisuals();
-
-        if (smokeLeft == null || smokeRight == null || smokeCenter == null)
-            Debug.LogWarning("SmokeManager: missing smokeLeft / smokeRight / smokeCenter reference.");
+            Debug.Log($"[SmokeManager] Smoke={Smoke:F3}, maxed={SmokeMaxed}, burning={burning}, healthy={healthy}");
     }
 
     /// <summary>
-    /// Counts burning and non-burning trees from the TreeManager.
-    /// Trees that are null (destroyed this frame) are ignored.
+    /// Push smoke back. Your teammate's gesture recognizer calls this when a fan/wave is detected.
+    /// Respects an internal cooldown so rapid gesture spam can't clear the screen instantly.
+    /// Returns true if the push was accepted, false if it was on cooldown.
     /// </summary>
+    public bool FanPushBack()
+    {
+        return FanPushBack(fanPushBackAmount);
+    }
+
+    /// <summary>
+    /// Push smoke back by a custom amount (overrides the configured default for this call only).
+    /// Useful if a hard fan gesture should clear more than a light one.
+    /// </summary>
+    public bool FanPushBack(float amount)
+    {
+        if (Time.time - lastFanTime < fanCooldown)
+            return false;
+
+        lastFanTime = Time.time;
+
+        float before = Smoke;
+        Smoke = Mathf.Clamp(Smoke - amount, minSmoke, maxSmoke);
+        ApplyVisuals();
+        UpdateMaxedState();
+
+        if (debugLogs)
+            Debug.Log($"[SmokeManager] FanPushBack: {before:F3} -> {Smoke:F3}");
+
+        OnFanAccepted?.Invoke(Smoke);
+        return true;
+    }
+
+    private void UpdateMaxedState()
+    {
+        bool wasMaxed = SmokeMaxed;
+        SmokeMaxed = Smoke >= maxedThreshold;
+
+        if (wasMaxed != SmokeMaxed && debugLogs)
+            Debug.Log($"[SmokeManager] SmokeMaxed -> {SmokeMaxed}");
+    }
+
     private void CountTrees(out int burning, out int healthy)
     {
         burning = 0;
@@ -96,9 +168,8 @@ public class SmokeManager : MonoBehaviour
 
     private void ApplyVisuals()
     {
-        float t = Mathf.InverseLerp(minSmoke, maxSmoke, Smoke); // 0..1
+        float t = Mathf.InverseLerp(minSmoke, maxSmoke, Smoke);
 
-        // Close in from the outer edges toward the center
         float halfWidth = Mathf.Lerp(startHalfWidth, endHalfWidth, t);
         float alpha     = Mathf.Lerp(minAlpha, maxAlpha, t);
 

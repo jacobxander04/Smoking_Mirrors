@@ -32,6 +32,8 @@ public class TreeManager : MonoBehaviour
     public event Action<TreeEntity> OnTreeCaughtFire;
     public event Action<TreeEntity> OnTreeFireExtinguished;
     public event Action<TreeEntity> OnTreeBurnedDown;
+    /// <summary>Fired when a plant attempt is blocked. Argument is the reason.</summary>
+    public event Action<string> OnPlantBlocked;
 
     private void Awake()
     {
@@ -48,7 +50,6 @@ public class TreeManager : MonoBehaviour
     {
         if (trees.Count == 0) return;
 
-        // framerate-independent per-second fire roll
         float expectedFires = catchFireChancePerSecond * trees.Count * Time.deltaTime;
         int roll = (int)expectedFires + (UnityEngine.Random.value < (expectedFires % 1f) ? 1 : 0);
 
@@ -63,7 +64,31 @@ public class TreeManager : MonoBehaviour
 
     public TreeEntity TryPlant(Vector3 position)
     {
-        if (!CanPlant || treePrefab == null) return null;
+        // Rule: cannot plant while any tree is burning
+        if (FireCount > 0)
+        {
+            Block("Cannot plant — a tree is on fire. Extinguish it first.");
+            return null;
+        }
+
+        // Rule: cannot plant when smoke has reached its final stage
+        if (SmokeManager.Instance != null && SmokeManager.Instance.SmokeMaxed)
+        {
+            Block("Cannot plant — smoke has reached its final stage.");
+            return null;
+        }
+
+        if (!CanPlant)
+        {
+            Block("Cannot plant — max trees reached.");
+            return null;
+        }
+
+        if (treePrefab == null)
+        {
+            Block("Cannot plant — tree prefab not assigned.");
+            return null;
+        }
 
         TreeEntity tree = Instantiate(treePrefab, position, Quaternion.identity, treeParent);
         tree.Init(seedToSaplingTime, saplingToTreeTime);
@@ -76,6 +101,12 @@ public class TreeManager : MonoBehaviour
 
         OnTreePlanted?.Invoke(tree);
         return tree;
+    }
+
+    private void Block(string reason)
+    {
+        Debug.LogWarning($"[TreeManager] {reason}");
+        OnPlantBlocked?.Invoke(reason);
     }
 
     // --- Handlers ---
