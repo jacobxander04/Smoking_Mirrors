@@ -1038,6 +1038,49 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 4419188380077461969, guid: af4c65ac76d8c418ab44270f10ad403f, type: 3}
   m_PrefabInstance: {fileID: 1554543094}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1565549849 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4601030669925797281, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+  m_PrefabInstance: {fileID: 2112739550}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1565549850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1565549849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9157645e77d5f484ab9e0b3c6ac74b43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmokeVisual
+  smokeManager: {fileID: 1565549851}
+  targetCamera: {fileID: 1353308593}
+  smokeShader: {fileID: 4800000, guid: 1c826a3fbce96bd48acefa4a507ba3c5, type: 3}
+  smokeColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  driftSpeed: 0.15
+  minAlpha: 0.05
+  maxAlpha: 0.95
+  startCoverage: 0.1
+  endCoverage: 1.25
+  edgeSoftness: 0.2
+  smoothing: 3
+  bandBottom: 0
+  sortingOrder: 32000
+  usePreview: 0
+  previewValue: 0.5
+--- !u!114 &1565549851 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9052787738207177643, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+  m_PrefabInstance: {fileID: 2112739550}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1565549849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bbb5a6e1d136224ab0cd97799010bda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmokeManager
 --- !u!1001 &1584184287
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1554,6 +1597,7 @@ GameObject:
   - component: {fileID: 1899398931}
   - component: {fileID: 1899398930}
   - component: {fileID: 1899398933}
+  - component: {fileID: 1899398935}
   - component: {fileID: 1899398934}
   m_Layer: 0
   m_Name: Manager
@@ -1611,7 +1655,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b32be5f9c69f9458290b715114c4ad75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UDPReceiver
-  printToConsole: 1
+  printToConsole: 0
   port: 5052
 --- !u!4 &1899398932
 Transform:
@@ -1662,12 +1706,32 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: de8ae994550044eb0b06cc5117d154b1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
+  m_EditorClassIdentifier: Assembly-CSharp::BodySwitcher
   timeline: {fileID: 97190650}
   fireLinesObject: {fileID: 650211194}
   shadowLinesObject: {fileID: 2284114683883943367}
   fireHeadRenderer: {fileID: 1584184288}
   shadowHeadRenderer: {fileID: 1554543096}
+--- !u!114 &1899398935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899398929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f794da935eb9496cb722c3fbda69c0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodyGestureSmoke
+  udpReceiver: {fileID: 1899398931}
+  webcamResolution: {x: 1280, y: 720}
+  mirrorHorizontal: 1
+  handsRaisedThreshold: 0.05
+  minimumStrokeDistance: 0.02
+  smokeRemovalPerWave: 1.5
+  waveCooldown: 1
+  smokeManager: {fileID: 1565549851}
 --- !u!1 &2110478599
 GameObject:
   m_ObjectHideFlags: 0
@@ -1845,9 +1909,14 @@ PrefabInstance:
       value: 0.1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2326846177951633398, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+    - {fileID: 6400683778671338657, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4601030669925797281, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1565549850}
   m_SourcePrefab: {fileID: 100100000, guid: 888f3f20f5c902c499cf4a8e61f288cf, type: 3}
 --- !u!120 &2116870249 stripped
 LineRenderer:

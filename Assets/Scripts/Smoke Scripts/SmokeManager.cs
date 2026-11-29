@@ -42,6 +42,26 @@ public class SmokeManager : MonoBehaviour
 
     // --- RUNTIME ---
     public float Smoke { get; private set; }
+    public float NormalizedSmoke => Mathf.InverseLerp(minSmoke, maxSmoke, Smoke);
+
+    public bool RemoveSmoke(float amount)
+    {
+        if (float.IsNaN(amount) || float.IsInfinity(amount) || amount < 0f)
+        {
+            Debug.LogError("SmokeManager.RemoveSmoke requires a finite, non-negative amount.", this);
+            return false;
+        }
+
+        float reducedSmoke = Mathf.Max(minSmoke, Smoke - amount);
+        if (Mathf.Approximately(reducedSmoke, Smoke))
+            return false;
+
+        float previousSmoke = Smoke;
+        Smoke = reducedSmoke;
+        ApplyVisuals();
+        Debug.Log($"Smoke removed: {previousSmoke - Smoke:F3}. Current smoke: {Smoke:F3}", this);
+        return true;
+    }
 
     private void Update()
     {

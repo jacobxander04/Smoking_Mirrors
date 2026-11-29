@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class NewMonoBehaviourScript : MonoBehaviour
+public class BodySwitcher : MonoBehaviour
 {
     [Header("Timeline Source")]
     [SerializeField] private TimelineController timeline;

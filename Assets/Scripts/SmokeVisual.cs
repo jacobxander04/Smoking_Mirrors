@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Draws soft animated smoke that closes in from the left and right sides of the screen.
-// It only reads SmokeManager.Smoke, so the existing fire / tree mechanics drive it.
+// It reads SmokeManager, so the existing fire / tree mechanics drive it.
 public class SmokeVisual : MonoBehaviour
 {
     [Header("Links")]
@@ -10,10 +10,6 @@ public class SmokeVisual : MonoBehaviour
     [Tooltip("Camera the smoke covers. Uses the Main Camera if left empty.")]
     [SerializeField] private Camera targetCamera;
     [SerializeField] private Shader smokeShader;
-
-    [Header("Smoke Range (match SmokeManager's Min/Max Smoke)")]
-    [SerializeField] private float minSmoke = 0f;
-    [SerializeField] private float maxSmoke = 1f;
 
     [Header("Look")]
     [SerializeField] private Color smokeColor = new Color(0.55f, 0.55f, 0.55f, 1f);
@@ -63,7 +59,7 @@ public class SmokeVisual : MonoBehaviour
     private void Awake()
     {
         if (targetCamera == null) targetCamera = Camera.main;
-        if (smokeManager == null) smokeManager = FindFirstObjectByType<SmokeManager>();
+        if (smokeManager == null) smokeManager = GetComponent<SmokeManager>();
         if (smokeShader == null) smokeShader = Shader.Find("Custom/SimpleSmoke");
 
         if (targetCamera == null || smokeShader == null)
@@ -118,7 +114,7 @@ public class SmokeVisual : MonoBehaviour
     {
         if (usePreview) return previewValue;
         if (smokeManager == null) return 0f;
-        return Mathf.InverseLerp(minSmoke, maxSmoke, smokeManager.Smoke);
+        return smokeManager.NormalizedSmoke;
     }
 
     private void BuildMask(float t)
