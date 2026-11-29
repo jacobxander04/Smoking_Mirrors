@@ -75,6 +75,7 @@ public class TreeManager : MonoBehaviour
         tree.OnBurnedDown       += HandleBurnedDown;
 
         OnTreePlanted?.Invoke(tree);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayPlant();
         return tree;
     }
 
@@ -94,7 +95,7 @@ public class TreeManager : MonoBehaviour
 
     private void HandleBurnedDown(TreeEntity tree)
     {
-        if (tree.isOnFire) FireCount = Mathf.Max(0, FireCount - 1);
+        FireCount = Mathf.Max(0, FireCount - 1);
         trees.Remove(tree);
         OnTreeBurnedDown?.Invoke(tree);
         Destroy(tree.gameObject);
