@@ -63,7 +63,7 @@ public class SmokeVisual : MonoBehaviour
     private void Awake()
     {
         if (targetCamera == null) targetCamera = Camera.main;
-        if (smokeManager == null) smokeManager = FindFirstObjectByType<SmokeManager>();
+        if (smokeManager == null) smokeManager = FindAnyObjectByType<SmokeManager>();
         if (smokeShader == null) smokeShader = Shader.Find("Custom/SimpleSmoke");
 
         if (targetCamera == null || smokeShader == null)
