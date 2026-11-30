@@ -18,6 +18,7 @@ public class UDPReceiver : MonoBehaviour
     private Vector2[] latestLandmarks = new Vector2[0];
     private bool latestPacketIsValid;
     private string latestPacketError = string.Empty;
+    private DateTime latestPacketReceivedUtc;
     private long receivedPacketCount;
     private long loggedPacketCount;
     public bool printToConsole = true; // Set to true to print received messages to the console
@@ -40,6 +41,18 @@ public class UDPReceiver : MonoBehaviour
         lock (dataLock)
         {
             landmarks = (Vector2[])latestLandmarks.Clone();
+            return latestPacketIsValid;
+        }
+    }
+
+    public bool TryGetLatestLandmarks(out Vector2[] landmarks, out float packetAgeSeconds)
+    {
+        lock (dataLock)
+        {
+            landmarks = (Vector2[])latestLandmarks.Clone();
+            packetAgeSeconds = latestPacketIsValid
+                ? (float)(DateTime.UtcNow - latestPacketReceivedUtc).TotalSeconds
+                : float.PositiveInfinity;
             return latestPacketIsValid;
         }
     }
@@ -139,6 +152,7 @@ public class UDPReceiver : MonoBehaviour
                     if (isValid)
                     {
                         latestLandmarks = landmarks;
+                        latestPacketReceivedUtc = DateTime.UtcNow;
                     }
                     receivedPacketCount++;
                 }

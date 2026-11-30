@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class BodyTracking : MonoBehaviour
 {
+    private static readonly int[] PlayerCenterLandmarks = { 11, 12, 23, 24 };
     private static readonly int[,] BoneLandmarks =
     {
         { 11, 12 },
@@ -18,6 +19,7 @@ public class BodyTracking : MonoBehaviour
     [Tooltip("Assign lines in order: shoulders, left arm, right arm, torso, left leg, right leg, left foot, right foot.")]
     public LineRenderer[] skeletonLines;
     [SerializeField] private Vector2 webcamResolution = new Vector2(1280f, 720f);
+    [SerializeField, Range(0.1f, 1f)] private float playerScale = 0.85f;
 
     [Header("Fire Effects")]
     [SerializeField] private ParticleSystem fireEffectPrefab;
@@ -26,10 +28,12 @@ public class BodyTracking : MonoBehaviour
 
     [Header("Head Placeholder")]
     [SerializeField] private Transform headPlaceholder;
+    [SerializeField] private SpriteRenderer fireHeadRenderer;
     [SerializeField] private float headScaleMultiplier = 1.5f;
 
     private Camera trackingCamera;
     private float trackingDepth;
+    private Vector3 playerCenterWorld;
     private ParticleSystem[] fireEffects;
     private bool[] fireEffectVisible;
 
@@ -107,6 +111,7 @@ public class BodyTracking : MonoBehaviour
             return;
         }
 
+        UpdatePlayerCenter(landmarks);
         UpdateFireEffects(landmarks);
         UpdateHeadPlaceholder(landmarks);
 
@@ -131,15 +136,46 @@ public class BodyTracking : MonoBehaviour
 
     private Vector3 ToWorldPosition(Vector2 landmark)
     {
+        Vector3 worldPosition = ToRawWorldPosition(landmark);
+        return playerCenterWorld + (worldPosition - playerCenterWorld) * playerScale;
+    }
+
+    private Vector3 ToRawWorldPosition(Vector2 landmark)
+    {
         return trackingCamera.ViewportToWorldPoint(new Vector3(
             landmark.x / (webcamResolution.x - 1f),
             landmark.y / (webcamResolution.y - 1f),
             trackingDepth));
     }
 
+    private void UpdatePlayerCenter(Vector2[] landmarks)
+    {
+        Vector3 center = Vector3.zero;
+        int visibleLandmarkCount = 0;
+
+        foreach (int landmarkIndex in PlayerCenterLandmarks)
+        {
+            if (!IsLandmarkVisible(landmarks[landmarkIndex]))
+                continue;
+
+            center += ToRawWorldPosition(landmarks[landmarkIndex]);
+            visibleLandmarkCount++;
+        }
+
+        if (visibleLandmarkCount > 0)
+        {
+            playerCenterWorld = center / visibleLandmarkCount;
+            return;
+        }
+
+        playerCenterWorld = ToRawWorldPosition(new Vector2(
+            (webcamResolution.x - 1f) * 0.5f,
+            (webcamResolution.y - 1f) * 0.5f));
+    }
+
     private void UpdateHeadPlaceholder(Vector2[] landmarks)
     {
-        if (headPlaceholder == null)
+        if (headPlaceholder == null && fireHeadRenderer == null)
             return;
 
         Vector2 leftEar = landmarks[7];
@@ -154,16 +190,34 @@ public class BodyTracking : MonoBehaviour
         Vector3 rightEarWorld = ToWorldPosition(rightEar);
         Vector3 centerWorld = (leftEarWorld + rightEarWorld) * 0.5f;
         float headWidth = Vector3.Distance(leftEarWorld, rightEarWorld);
+        float headScale = headWidth * headScaleMultiplier;
 
-        headPlaceholder.position = centerWorld;
-        headPlaceholder.localScale = Vector3.one * (headWidth * headScaleMultiplier);
+        SetHeadPlaceholderTransform(headPlaceholder, centerWorld, headScale);
+        if (fireHeadRenderer != null)
+            SetHeadPlaceholderTransform(fireHeadRenderer.transform, centerWorld, headScale);
         SetHeadPlaceholderVisible(true);
+    }
+
+    private static void SetHeadPlaceholderTransform(Transform placeholder, Vector3 position, float scale)
+    {
+        if (placeholder == null)
+            return;
+
+        placeholder.position = position;
+        placeholder.localScale = Vector3.one * scale;
     }
 
     private void SetHeadPlaceholderVisible(bool visible)
     {
-        if (headPlaceholder != null && headPlaceholder.gameObject.activeSelf != visible)
-            headPlaceholder.gameObject.SetActive(visible);
+        SetHeadPlaceholderVisible(headPlaceholder, visible);
+        if (fireHeadRenderer != null)
+            SetHeadPlaceholderVisible(fireHeadRenderer.transform, visible);
+    }
+
+    private static void SetHeadPlaceholderVisible(Transform placeholder, bool visible)
+    {
+        if (placeholder != null && placeholder.gameObject.activeSelf != visible)
+            placeholder.gameObject.SetActive(visible);
     }
 
     private void SetSkeletonVisible(bool visible)

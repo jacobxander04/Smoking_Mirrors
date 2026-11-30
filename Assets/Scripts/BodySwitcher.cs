@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-public class NewMonoBehaviourScript : MonoBehaviour
+public class BodySwitcher : MonoBehaviour
 {
     [Header("Timeline Source")]
     [SerializeField] private TimelineController timeline;
@@ -15,6 +16,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
     private LineRenderer[] fireLineRenderers;
     private LineRenderer[] shadowLineRenderers;
+    private readonly Dictionary<string, LineRenderer> shadowLineRenderersByName =
+        new Dictionary<string, LineRenderer>();
 
     public bool IsFireRepresentationActive { get; private set; }
 
@@ -57,6 +60,43 @@ public class NewMonoBehaviourScript : MonoBehaviour
             return;
         }
 
+        if (fireLineRenderers.Length != shadowLineRenderers.Length)
+        {
+            Debug.LogError(
+                "Fire and shadow skeletons must contain the same number of LineRenderers.",
+                this);
+            enabled = false;
+            return;
+        }
+
+        foreach (LineRenderer renderer in shadowLineRenderers)
+        {
+            if (shadowLineRenderersByName.ContainsKey(renderer.gameObject.name))
+            {
+                Debug.LogError(
+                    "Shadow skeleton contains duplicate LineRenderer name '" +
+                    renderer.gameObject.name + "'.",
+                    this);
+                enabled = false;
+                return;
+            }
+
+            shadowLineRenderersByName.Add(renderer.gameObject.name, renderer);
+        }
+
+        foreach (LineRenderer renderer in fireLineRenderers)
+        {
+            if (!shadowLineRenderersByName.ContainsKey(renderer.gameObject.name))
+            {
+                Debug.LogError(
+                    "Shadow skeleton is missing the '" + renderer.gameObject.name +
+                    "' LineRenderer used by the fire skeleton.",
+                    this);
+                enabled = false;
+                return;
+            }
+        }
+
         if ((fireHeadRenderer == null) != (shadowHeadRenderer == null))
         {
             Debug.LogError(
@@ -68,6 +108,29 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
         timeline.OnValueChanged += HandleTimelineChanged;
         HandleTimelineChanged(timeline.Value);
+    }
+
+    private void LateUpdate()
+    {
+        if (fireLineRenderers == null)
+            return;
+
+        foreach (LineRenderer fireLine in fireLineRenderers)
+        {
+            if (fireLine == null)
+                continue;
+
+            LineRenderer shadowLine = shadowLineRenderersByName[fireLine.gameObject.name];
+            if (shadowLine == null)
+                continue;
+
+            shadowLine.positionCount = fireLine.positionCount;
+            shadowLine.useWorldSpace = fireLine.useWorldSpace;
+            shadowLine.enabled = fireLine.enabled;
+
+            for (int i = 0; i < fireLine.positionCount; i++)
+                shadowLine.SetPosition(i, fireLine.GetPosition(i));
+        }
     }
 
     private void OnDestroy()
@@ -94,6 +157,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
         }
 
         IsFireRepresentationActive = useFireRepresentation;
+        fireLinesObject.SetActive(useFireRepresentation);
+        shadowLinesObject.SetActive(!useFireRepresentation);
         SetRenderersEnabled(fireLineRenderers, useFireRepresentation);
         SetRenderersEnabled(shadowLineRenderers, !useFireRepresentation);
 

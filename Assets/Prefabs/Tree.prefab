@@ -51,7 +51,8 @@ MonoBehaviour:
   seedSprite: {fileID: 8623523122639504451}
   saplingSprite: {fileID: 7354190095007978211}
   treeSprite: {fileID: 8916548793745463254}
-  fireEffect: {fileID: 2665049067575647476}
+  fireEffect: {fileID: 0}
+  fireEffectPrefab: {fileID: 2861046437686746518, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
   debugLogs: 0
 --- !u!1 &2665049067575647476
 GameObject:

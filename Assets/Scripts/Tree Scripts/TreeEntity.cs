@@ -9,6 +9,7 @@ public class TreeEntity : MonoBehaviour
     [SerializeField] private SpriteRenderer saplingSprite;
     [SerializeField] private SpriteRenderer treeSprite;
     [SerializeField] private GameObject fireEffect;
+    [SerializeField] private ParticleSystem fireEffectPrefab;
 
     [Header("Debug")]
     [SerializeField] private bool debugLogs = true;
@@ -26,6 +27,7 @@ public class TreeEntity : MonoBehaviour
     private float saplingToTreeTime;
     private float burnTimer;
     private float burnDownTime;
+    private ParticleSystem fireParticles;
 
     private bool initCalled = false;
 
@@ -34,6 +36,27 @@ public class TreeEntity : MonoBehaviour
         initCalled = true;
         seedToSaplingTime = seedToSapling;
         saplingToTreeTime = saplingToTree;
+        if (fireParticles == null)
+        {
+            fireParticles = GetComponentInChildren<ParticleSystem>(true);
+            if (fireParticles == null && fireEffectPrefab != null)
+            {
+                fireParticles = Instantiate(fireEffectPrefab, transform);
+                fireParticles.transform.localPosition = fireEffect != null
+                    ? fireEffect.transform.localPosition
+                    : Vector3.zero;
+            }
+        }
+
+        if (fireParticles != null)
+        {
+            fireParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+        else
+        {
+            Debug.LogWarning("TreeEntity has no fire ParticleSystem or fire effect prefab assigned.", this);
+        }
+
         UpdateVisuals();
         if (debugLogs)
             Debug.Log($"[TreeEntity {GetHashCode()}] Init: seedToSapling={seedToSaplingTime}, saplingToTree={saplingToTreeTime}, " +
@@ -68,7 +91,7 @@ public class TreeEntity : MonoBehaviour
             }
         }
 
-        if (isOnFire)
+        if (isOnFire && (RainController.Instance == null || !RainController.Instance.IsRainActive))
         {
             burnTimer -= Time.deltaTime;
             if (debugLogs && Time.frameCount % 60 == 0)
@@ -133,5 +156,12 @@ public class TreeEntity : MonoBehaviour
         if (saplingSprite != null) saplingSprite.enabled = Stage == TreeStage.Sapling;
         if (treeSprite != null)    treeSprite.enabled    = Stage == TreeStage.Tree;
         if (fireEffect != null)    fireEffect.SetActive(isOnFire);
+        if (fireParticles != null)
+        {
+            if (isOnFire && !fireParticles.isPlaying)
+                fireParticles.Play(true);
+            else if (!isOnFire && fireParticles.isPlaying)
+                fireParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
     }
 }
