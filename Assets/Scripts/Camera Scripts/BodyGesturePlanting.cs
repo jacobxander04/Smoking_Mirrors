@@ -2,23 +2,31 @@ using UnityEngine;
 
 public class BodyGesturePlanting : MonoBehaviour
 {
+    public enum PlantingHand
+    {
+        Left,
+        Right,
+        Either
+    }
+
     [Header("Pose Input")]
     [SerializeField] private UDPReceiver udpReceiver;
     [SerializeField] private Vector2 webcamResolution = new Vector2(1280f, 720f);
     [SerializeField] private bool mirrorHorizontal = true;
+    [SerializeField, Range(0.1f, 10f)] private float packetTimeoutSeconds = 1f;
 
     [Header("Gesture")]
-    [Tooltip("Both wrists must be this close to the bottom of the camera view.")]
-    [SerializeField] private float groundThreshold = 0.25f;
-    [Tooltip("How far below each shoulder both wrists must be.")]
-    [SerializeField] private float loweredThreshold = 0.12f;
-    [Tooltip("How long both lowered hands must remain in place before planting.")]
-    [SerializeField] private float holdSeconds = 0.75f;
+    [SerializeField] private PlantingHand plantingHand = PlantingHand.Either;
+    [Tooltip("How far above a shoulder the raised wrist must be.")]
+    [SerializeField] private float raisedThreshold = 0.05f;
+    [Tooltip("How long the raised hand must remain in place before planting.")]
+    [SerializeField] private float holdSeconds = 1f;
     [SerializeField] private float plantingCooldown = 1.5f;
-    [SerializeField] private float movementLimit = 0.04f;
+    [SerializeField, Range(0.005f, 0.5f)] private float movementLimit = 0.04f;
 
     [Header("Placement")]
     [SerializeField] private Camera sceneCamera;
+    [SerializeField, Range(0f, 1f)] private float plantingViewportY = 0.08f;
     [SerializeField] private float placementPlaneZ;
 
     [Header("Debug")]
@@ -68,7 +76,9 @@ public class BodyGesturePlanting : MonoBehaviour
             TryPlantAtScreenPosition(Input.mousePosition);
 
         Vector2[] landmarks;
-        if (!udpReceiver.TryGetLatestLandmarks(out landmarks) ||
+        float packetAgeSeconds;
+        if (!udpReceiver.TryGetLatestLandmarks(out landmarks, out packetAgeSeconds) ||
+            packetAgeSeconds > packetTimeoutSeconds ||
             landmarks.Length != UDPReceiver.PoseLandmarkCount)
         {
             ResetGesture();
@@ -88,13 +98,9 @@ public class BodyGesturePlanting : MonoBehaviour
             Vector2.Distance(holdPosition.Value, viewportPoint) > movementLimit)
         {
             holdTime = 0f;
-            holdPosition = viewportPoint;
-        }
-        else if (!holdPosition.HasValue)
-        {
-            holdPosition = viewportPoint;
         }
 
+        holdPosition = viewportPoint;
         holdTime += Time.deltaTime;
         GestureProgress = holdSeconds > 0f
             ? Mathf.Clamp01(holdTime / holdSeconds)
@@ -116,29 +122,46 @@ public class BodyGesturePlanting : MonoBehaviour
     {
         result = default(Vector2);
 
-        if (!IsVisible(landmarks[11]) ||
-            !IsVisible(landmarks[12]) ||
-            !IsVisible(landmarks[15]) ||
-            !IsVisible(landmarks[16]))
-        {
-            return false;
-        }
-
         Vector2 leftShoulder = ToViewportPoint(landmarks[11]);
         Vector2 rightShoulder = ToViewportPoint(landmarks[12]);
         Vector2 leftWrist = ToViewportPoint(landmarks[15]);
         Vector2 rightWrist = ToViewportPoint(landmarks[16]);
 
-        if (leftWrist.y > groundThreshold ||
-            rightWrist.y > groundThreshold ||
-            leftShoulder.y - leftWrist.y < loweredThreshold ||
-            rightShoulder.y - rightWrist.y < loweredThreshold)
+        bool leftRaised = IsVisible(landmarks[11]) &&
+            IsVisible(landmarks[15]) &&
+            leftWrist.y - leftShoulder.y >= raisedThreshold;
+        bool rightRaised = IsVisible(landmarks[12]) &&
+            IsVisible(landmarks[16]) &&
+            rightWrist.y - rightShoulder.y >= raisedThreshold;
+
+        if (plantingHand == PlantingHand.Left && leftRaised)
         {
-            return false;
+            result = leftWrist;
+            return true;
         }
 
-        result = (leftWrist + rightWrist) * 0.5f;
-        return true;
+        if (plantingHand == PlantingHand.Right && rightRaised)
+        {
+            result = rightWrist;
+            return true;
+        }
+
+        if (plantingHand == PlantingHand.Either)
+        {
+            if (leftRaised && !rightRaised)
+            {
+                result = leftWrist;
+                return true;
+            }
+
+            if (rightRaised && !leftRaised)
+            {
+                result = rightWrist;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TryPlantAtScreenPosition(Vector3 screenPosition)
@@ -150,7 +173,7 @@ public class BodyGesturePlanting : MonoBehaviour
     private bool TryPlantAtViewportX(float viewportX)
     {
         Ray ray = sceneCamera.ViewportPointToRay(
-            new Vector3(Mathf.Clamp01(viewportX), 0f, 0f));
+            new Vector3(Mathf.Clamp01(viewportX), plantingViewportY, 0f));
         if (TreeManager.Instance == null)
         {
             Debug.LogWarning("BodyGesturePlanting: TreeManager not found.");
@@ -183,7 +206,7 @@ public class BodyGesturePlanting : MonoBehaviour
         if (mirrorHorizontal)
             x = 1f - x;
 
-        float y = 1f - landmark.y / (webcamResolution.y - 1f);
+        float y = landmark.y / (webcamResolution.y - 1f);
         return new Vector2(
             Mathf.Clamp01(x),
             Mathf.Clamp01(y));

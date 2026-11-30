@@ -46,7 +46,11 @@ public class TreeManager : MonoBehaviour
 
     private void Update()
     {
-        if (trees.Count == 0) return;
+        if (trees.Count == 0 ||
+            (RainController.Instance != null && RainController.Instance.IsRainActive))
+        {
+            return;
+        }
 
         // framerate-independent per-second fire roll
         float expectedFires = catchFireChancePerSecond * trees.Count * Time.deltaTime;

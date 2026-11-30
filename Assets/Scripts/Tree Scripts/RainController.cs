@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class RainController : MonoBehaviour
 {
+    public static RainController Instance { get; private set; }
+
     [Header("Pillar Shape")]
     [SerializeField] private float radius = 2f;
     [SerializeField] private float height = 20f;
@@ -12,8 +14,39 @@ public class RainController : MonoBehaviour
     [SerializeField] private float visualLifetime = 0.6f;
     [SerializeField] private int visualSortingOrder = 100;
 
+    [Header("Rain Protection")]
+    [SerializeField] private float rainProtectionDuration = 5f;
+
     [Header("Debug")]
     [SerializeField] private bool debugLogs = true;
+
+    private float rainProtectionTimeRemaining;
+
+    public bool IsRainActive => rainProtectionTimeRemaining > 0f;
+
+    private void Update()
+    {
+        rainProtectionTimeRemaining = Mathf.Max(
+            0f,
+            rainProtectionTimeRemaining - Time.deltaTime);
+    }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogWarning("Multiple RainController instances found. Using the first one.");
+            return;
+        }
+
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
 
     private void OnDrawGizmosSelected()
     {
@@ -41,6 +74,7 @@ public class RainController : MonoBehaviour
             return 0;
         }
 
+        rainProtectionTimeRemaining = Mathf.Max(0f, rainProtectionDuration);
         SpawnPillarVisual(worldPosition);
         if (AudioManager.Instance != null) AudioManager.Instance.PlayRain();
 
