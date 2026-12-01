@@ -1,17 +1,15 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class RainController : MonoBehaviour
 {
     public static RainController Instance { get; private set; }
 
-    [Header("Pillar Shape")]
-    [SerializeField] private float radius = 2f;
-    [SerializeField] private float height = 20f;
-
-    [Header("Visual")]
-    [SerializeField] private Color pillarColor = new Color(0.3f, 0.6f, 1f, 0.35f);
-    [SerializeField] private float visualLifetime = 0.6f;
+    [Header("Rain Visual")]
+    [SerializeField] private Sprite rainDropSprite;
+    [SerializeField] private int rainDropCount = 100;
+    [SerializeField] private Vector2 fallSpeedRange = new Vector2(8f, 12f);
+    [SerializeField] private Vector2 dropScaleRange = new Vector2(0.03f, 0.055f);
+    [SerializeField] private Color rainDropColor = new Color(1f, 1f, 1f, 0.8f);
     [SerializeField] private int visualSortingOrder = 100;
 
     [Header("Rain Protection")]
@@ -21,15 +19,12 @@ public class RainController : MonoBehaviour
     [SerializeField] private bool debugLogs = true;
 
     private float rainProtectionTimeRemaining;
+    private SpriteRenderer[] rainDrops;
+    private float[] rainDropSpeeds;
+    private float[] rainDropHalfHeights;
+    private Camera rainCamera;
 
     public bool IsRainActive => rainProtectionTimeRemaining > 0f;
-
-    private void Update()
-    {
-        rainProtectionTimeRemaining = Mathf.Max(
-            0f,
-            rainProtectionTimeRemaining - Time.deltaTime);
-    }
 
     private void Awake()
     {
@@ -42,22 +37,56 @@ public class RainController : MonoBehaviour
         Instance = this;
     }
 
-    private void OnDestroy()
+    private void Update()
     {
-        if (Instance == this)
-            Instance = null;
+        bool wasRainActive = IsRainActive;
+        rainProtectionTimeRemaining = Mathf.Max(
+            0f,
+            rainProtectionTimeRemaining - Time.deltaTime);
+
+        if (!IsRainActive)
+        {
+            SetRainVisible(false);
+            if (wasRainActive && AudioManager.Instance != null)
+                AudioManager.Instance.StopRain();
+            return;
+        }
+
+        if (rainDrops == null || !TryGetScreenBounds(out Bounds screenBounds))
+            return;
+
+        for (int i = 0; i < rainDrops.Length; i++)
+        {
+            SpriteRenderer drop = rainDrops[i];
+            if (drop == null) continue;
+
+            Vector3 position = drop.transform.position;
+            position.y -= rainDropSpeeds[i] * Time.deltaTime;
+
+            if (position.y < screenBounds.min.y - rainDropHalfHeights[i])
+            {
+                position.x = Random.Range(screenBounds.min.x, screenBounds.max.x);
+                position.y = screenBounds.max.y + rainDropHalfHeights[i];
+            }
+
+            drop.transform.position = position;
+        }
     }
 
-    private void OnDrawGizmosSelected()
+    private void OnDestroy()
     {
-        Vector3 center = transform.position;
-        Gizmos.color = new Color(0.3f, 0.6f, 1f, 0.6f);
-        DrawCircle(center, radius, 32);
-        Gizmos.color = new Color(0.3f, 0.6f, 1f, 0.3f);
-        Gizmos.DrawLine(center + Vector3.up * (height * 0.5f),
-                        center + Vector3.down * (height * 0.5f));
-        DrawCircle(center + Vector3.up * (height * 0.5f), radius, 32);
-        DrawCircle(center + Vector3.down * (height * 0.5f), radius, 32);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.StopRain();
+
+        if (Instance == this)
+            Instance = null;
+
+        if (rainDrops == null) return;
+        for (int i = 0; i < rainDrops.Length; i++)
+        {
+            if (rainDrops[i] != null)
+                Destroy(rainDrops[i].gameObject);
+        }
     }
 
     public int MakeRain(Vector3 worldPosition)
@@ -75,62 +104,28 @@ public class RainController : MonoBehaviour
         }
 
         rainProtectionTimeRemaining = Mathf.Max(0f, rainProtectionDuration);
-        SpawnPillarVisual(worldPosition);
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayRain();
-
-        // The pillar as a Bounds box, exactly matching the visual.
-        Bounds pillarBounds = new Bounds(
-            center: worldPosition,
-            size: new Vector3(radius * 2f, height, float.MaxValue)); // Z is infinite (2D)
+        StartRainVisual();
+        if (IsRainActive && AudioManager.Instance != null)
+            AudioManager.Instance.PlayRain();
 
         int extinguished = 0;
-
         var trees = TreeManager.Instance.Trees;
         for (int i = 0; i < trees.Count; i++)
         {
             TreeEntity tree = trees[i];
             if (tree == null || !tree.isOnFire) continue;
 
-            Bounds treeBounds = GetActiveTreeBounds(tree);
-
-            if (!pillarBounds.Intersects(treeBounds))
-            {
-                if (debugLogs)
-                    Debug.Log($"[Rain] Skipping tree {tree.GetHashCode()}: bounds {treeBounds} don't intersect pillar {pillarBounds}");
-                continue;
-            }
-
             tree.Extinguish();
             extinguished++;
 
             if (debugLogs)
-                Debug.Log($"[Rain] Extinguished tree {tree.GetHashCode()} (bounds {treeBounds})");
+                Debug.Log($"[Rain] Extinguished tree {tree.GetHashCode()}");
         }
 
         if (debugLogs)
-            Debug.Log($"[Rain] Rain pillar at {worldPosition} extinguished {extinguished} tree(s).");
+            Debug.Log($"[Rain] Screen-wide rain extinguished {extinguished} tree(s).");
 
         return extinguished;
-    }
-
-    /// <summary>
-    /// Returns the bounding box of whichever sprite is currently active on the tree.
-    /// Falls back to a small box around the transform position if no active sprite is found.
-    /// </summary>
-    private static Bounds GetActiveTreeBounds(TreeEntity tree)
-    {
-        SpriteRenderer[] renderers = tree.GetComponentsInChildren<SpriteRenderer>();
-
-        // Prefer the enabled renderer with a sprite assigned — that's the visible one.
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            SpriteRenderer r = renderers[i];
-            if (r != null && r.enabled && r.sprite != null)
-                return r.bounds;
-        }
-
-        // Fallback: a tiny box at the transform position.
-        return new Bounds(tree.transform.position, new Vector3(0.5f, 0.5f, 0f));
     }
 
     public void MakeRain()
@@ -138,84 +133,90 @@ public class RainController : MonoBehaviour
         MakeRain(transform.position);
     }
 
-    private void SpawnPillarVisual(Vector3 worldPosition)
+    private void StartRainVisual()
     {
-        GameObject go = new GameObject("RainPillarVisual");
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = GetRuntimeSquareSprite();
-        sr.color = pillarColor;
-        sr.sortingOrder = visualSortingOrder;
-
-        go.transform.position = worldPosition;
-        go.transform.localScale = new Vector3(radius * 2f, height, 1f);
-
-        if (visualLifetime > 0f)
+        if (rainDropSprite == null)
         {
-            FadeAndDestroy fader = go.AddComponent<FadeAndDestroy>();
-            fader.Init(visualLifetime);
+            Debug.LogWarning("[Rain] No raindrop sprite assigned; rain will have no visual effect.", this);
+            return;
+        }
+
+        if (rainDrops == null)
+            CreateRainDrops();
+
+        if (!TryGetScreenBounds(out Bounds screenBounds))
+            return;
+
+        for (int i = 0; i < rainDrops.Length; i++)
+        {
+            SpriteRenderer drop = rainDrops[i];
+            if (drop == null) continue;
+
+            drop.enabled = true;
+            drop.transform.position = new Vector3(
+                Random.Range(screenBounds.min.x, screenBounds.max.x),
+                Random.Range(screenBounds.min.y, screenBounds.max.y),
+                0f);
         }
     }
 
-    private static Sprite cachedSquare;
-
-    private static Sprite GetRuntimeSquareSprite()
+    private void CreateRainDrops()
     {
-        if (cachedSquare != null) return cachedSquare;
+        int count = Mathf.Max(1, rainDropCount);
+        rainDrops = new SpriteRenderer[count];
+        rainDropSpeeds = new float[count];
+        rainDropHalfHeights = new float[count];
 
-        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-        tex.SetPixel(0, 0, Color.white);
-        tex.Apply();
-        tex.hideFlags = HideFlags.HideAndDontSave;
-
-        cachedSquare = Sprite.Create(
-            tex,
-            new Rect(0f, 0f, 1f, 1f),
-            new Vector2(0.5f, 0.5f),
-            1f);
-        cachedSquare.hideFlags = HideFlags.HideAndDontSave;
-
-        return cachedSquare;
-    }
-
-    private static void DrawCircle(Vector3 center, float r, int segments)
-    {
-        Vector3 prev = center + new Vector3(r, 0f, 0f);
-        for (int i = 1; i <= segments; i++)
+        for (int i = 0; i < count; i++)
         {
-            float t = (float)i / segments * Mathf.PI * 2f;
-            Vector3 next = center + new Vector3(Mathf.Cos(t) * r, 0f, Mathf.Sin(t) * r);
-            Gizmos.DrawLine(prev, next);
-            prev = next;
+            GameObject dropObject = new GameObject("RainDrop");
+            SpriteRenderer renderer = dropObject.AddComponent<SpriteRenderer>();
+            renderer.sprite = rainDropSprite;
+            renderer.color = rainDropColor;
+            renderer.sortingOrder = visualSortingOrder;
+
+            float scale = Random.Range(dropScaleRange.x, dropScaleRange.y);
+            dropObject.transform.localScale = Vector3.one * scale;
+            rainDropHalfHeights[i] = renderer.bounds.extents.y;
+            rainDropSpeeds[i] = Random.Range(fallSpeedRange.x, fallSpeedRange.y);
+            renderer.enabled = false;
+            rainDrops[i] = renderer;
         }
     }
-}
 
-public class FadeAndDestroy : MonoBehaviour
-{
-    private float duration;
-    private float age;
-    private SpriteRenderer sr;
-    private Color startColor;
-
-    public void Init(float lifetime)
+    private void SetRainVisible(bool visible)
     {
-        duration = lifetime;
-        sr = GetComponent<SpriteRenderer>();
-        if (sr != null) startColor = sr.color;
+        if (rainDrops == null) return;
+        for (int i = 0; i < rainDrops.Length; i++)
+        {
+            if (rainDrops[i] != null)
+                rainDrops[i].enabled = visible;
+        }
     }
 
-    private void Update()
+    private bool TryGetScreenBounds(out Bounds bounds)
     {
-        age += Time.deltaTime;
-        float t = Mathf.Clamp01(age / duration);
+        if (rainCamera == null)
+            rainCamera = Camera.main;
 
-        if (sr != null)
+        if (rainCamera == null)
         {
-            Color c = startColor;
-            c.a = Mathf.Lerp(startColor.a, 0f, t);
-            sr.color = c;
+            Debug.LogWarning("[Rain] Main camera not found; cannot display screen-wide rain.", this);
+            bounds = default;
+            return false;
         }
 
-        if (age >= duration) Destroy(gameObject);
+        float depth = Vector3.Dot(
+            Vector3.zero - rainCamera.transform.position,
+            rainCamera.transform.forward);
+        Vector3 bottomLeft = rainCamera.ViewportToWorldPoint(new Vector3(0f, 0f, depth));
+        Vector3 topRight = rainCamera.ViewportToWorldPoint(new Vector3(1f, 1f, depth));
+        bounds = new Bounds(
+            (bottomLeft + topRight) * 0.5f,
+            new Vector3(
+                Mathf.Abs(topRight.x - bottomLeft.x),
+                Mathf.Abs(topRight.y - bottomLeft.y),
+                0f));
+        return true;
     }
 }

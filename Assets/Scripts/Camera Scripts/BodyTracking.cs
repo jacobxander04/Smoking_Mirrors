@@ -36,6 +36,7 @@ public class BodyTracking : MonoBehaviour
     private Vector3 playerCenterWorld;
     private ParticleSystem[] fireEffects;
     private bool[] fireEffectVisible;
+    private bool fireEffectsEnabled = true;
 
     void Start()
     {
@@ -265,6 +266,12 @@ public class BodyTracking : MonoBehaviour
         if (fireEffects == null)
             return;
 
+        if (!fireEffectsEnabled)
+        {
+            SetFireEffectsVisible(false);
+            return;
+        }
+
         for (int i = 0; i < fireEffects.Length; i++)
         {
             ParticleSystem effect = fireEffects[i];
@@ -286,6 +293,16 @@ public class BodyTracking : MonoBehaviour
                 effect.Play(true);
             fireEffectVisible[i] = true;
         }
+    }
+
+    public void SetFireEffectsEnabled(bool enabled)
+    {
+        if (fireEffectsEnabled == enabled)
+            return;
+
+        fireEffectsEnabled = enabled;
+        if (!enabled)
+            SetFireEffectsVisible(false);
     }
 
     private void SetFireEffectsVisible(bool visible)

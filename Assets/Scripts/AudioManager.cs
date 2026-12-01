@@ -33,6 +33,7 @@ public class AudioManager : MonoBehaviour
     private AudioSource oneShotSource;
     private AudioSource burningSource;
     private AudioSource fanSource;
+    private AudioSource rainSource;
 
     private bool burningActive;
     private float burningCurrentVol;
@@ -57,6 +58,10 @@ public class AudioManager : MonoBehaviour
         fanSource.playOnAwake = false;
         fanSource.loop = true;   // loops if the 5s clip runs out while fans continue
         fanSource.volume = 0f;
+
+        rainSource = gameObject.AddComponent<AudioSource>();
+        rainSource.playOnAwake = false;
+        rainSource.loop = true;
     }
 
     private void OnDestroy()
@@ -140,7 +145,23 @@ public class AudioManager : MonoBehaviour
 
     public void PlayRain()
     {
-        PlayOneShot(rainSound, rainVolume);
+        if (rainSound == null)
+        {
+            if (debugLogs) Debug.LogWarning("[Audio] Missing rain clip.");
+            return;
+        }
+
+        if (rainSource.isPlaying) return;
+
+        rainSource.clip = rainSound;
+        rainSource.volume = rainVolume;
+        rainSource.Play();
+    }
+
+    public void StopRain()
+    {
+        if (rainSource.isPlaying)
+            rainSource.Stop();
     }
 
     /// <summary>

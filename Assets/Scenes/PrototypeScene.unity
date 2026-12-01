@@ -340,6 +340,59 @@ LineRenderer:
   m_CorrespondingSourceObject: {fileID: 4948424545242225628, guid: afe4eebd891714580978d59c3a4f3b47, type: 3}
   m_PrefabInstance: {fileID: 650211193}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &262662126
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 262662128}
+  - component: {fileID: 262662127}
+  m_Layer: 0
+  m_Name: MusicManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &262662127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262662126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0227aa4dce204f7189cc11b46abd245, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicManager
+  timeline: {fileID: 97190650}
+  musicTracks:
+  - {fileID: 8300000, guid: 93e16bec8c5764400bcecb9e0bb147d5, type: 3}
+  - {fileID: 8300000, guid: 79bddfd007c934c85a11995be48502c6, type: 3}
+  - {fileID: 8300000, guid: 7b9d9629b8b5f4efc98c6570feeb1215, type: 3}
+  - {fileID: 8300000, guid: 131420f044ac64741b97014c7d1008bb, type: 3}
+  - {fileID: 8300000, guid: 7a055320407f546a9a5811fea0614b3d, type: 3}
+  crossfadeDuration: 10
+  musicVolume: 1
+--- !u!4 &262662128
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262662126}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 858262588}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &304984071
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -650,6 +703,39 @@ LineRenderer:
   m_CorrespondingSourceObject: {fileID: 2281349918589847476, guid: afe4eebd891714580978d59c3a4f3b47, type: 3}
   m_PrefabInstance: {fileID: 650211193}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &858262587
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 858262588}
+  m_Layer: 0
+  m_Name: Managers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &858262588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 858262587}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 162.73097, y: 106.4377, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 262662128}
+  - {fileID: 1899398932}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!120 &898556871 stripped
 LineRenderer:
   m_CorrespondingSourceObject: {fileID: 1075469599861426833, guid: afe4eebd891714580978d59c3a4f3b47, type: 3}
@@ -676,6 +762,10 @@ PrefabInstance:
       propertyPath: debugLogs
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3435590327139436520, guid: 914323586c66faf4db990c4e43db9258, type: 3}
+      propertyPath: rainDropSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: c1337bb39906e44148092b221e3b1725, type: 3}
     - target: {fileID: 6024928264054393042, guid: 914323586c66faf4db990c4e43db9258, type: 3}
       propertyPath: m_LocalPosition.x
       value: 162.73097
@@ -1798,12 +1888,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1899398929}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -162.73097, y: -106.4377, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 858262588}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1899398933
 MonoBehaviour:
@@ -1821,7 +1911,7 @@ MonoBehaviour:
   webcamResolution: {x: 1280, y: 720}
   mirrorHorizontal: 1
   packetTimeoutSeconds: 1
-  plantingHand: 0
+  plantingHand: 2
   raisedThreshold: 0.05
   holdSeconds: 1
   plantingCooldown: 8
@@ -1843,6 +1933,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   timeline: {fileID: 97190650}
+  bodyTracking: {fileID: 1899398930}
   fireLinesObject: {fileID: 650211194}
   shadowLinesObject: {fileID: 2284114683883943367}
   fireHeadRenderer: {fileID: 1584184288}
@@ -1908,7 +1999,7 @@ PrefabInstance:
     - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
       propertyPath: rainSound
       value: 
-      objectReference: {fileID: 8300000, guid: 4e01a1e6f223ebd49ba3b5ffa0108f5e, type: 3}
+      objectReference: {fileID: 8300000, guid: 2696953a99f1a40e78291b0e0ee7c92c, type: 3}
     - target: {fileID: 1697646837868576915, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
       propertyPath: m_Name
       value: AudioManager
@@ -2220,7 +2311,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1353308594}
-  - {fileID: 1899398932}
   - {fileID: 97190649}
   - {fileID: 2112739550}
   - {fileID: 1824120263}
@@ -2237,3 +2327,4 @@ SceneRoots:
   - {fileID: 650211193}
   - {fileID: 1902517659}
   - {fileID: 1396204155}
+  - {fileID: 858262588}
