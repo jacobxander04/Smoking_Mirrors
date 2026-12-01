@@ -44,9 +44,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f70be0a435018ca4f95d8af5eed2ace3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RainController
-  radius: 2
-  height: 20
-  pillarColor: {r: 0.3, g: 0.6, b: 1, a: 0.35}
-  visualLifetime: 0.6
+  rainDropSprite: {fileID: -2332571578150104916, guid: c1337bb39906e44148092b221e3b1725, type: 3}
+  rainDropCount: 100
+  fallSpeedRange: {x: 8, y: 12}
+  dropScaleRange: {x: 0.03, y: 0.055}
+  rainDropColor: {r: 1, g: 1, b: 1, a: 0.8}
   visualSortingOrder: 100
+  rainProtectionDuration: 5
   debugLogs: 1

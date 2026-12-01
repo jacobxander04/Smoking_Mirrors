@@ -6,6 +6,9 @@ public class BodySwitcher : MonoBehaviour
     [Header("Timeline Source")]
     [SerializeField] private TimelineController timeline;
 
+    [Header("Fire Effects")]
+    [SerializeField] private BodyTracking bodyTracking;
+
     [Header("Player Representations")]
     [Tooltip("Assign the empty GameObject containing all fire LineRenderers.")]
     [SerializeField] private GameObject fireLinesObject;
@@ -29,6 +32,12 @@ public class BodySwitcher : MonoBehaviour
             enabled = false;
             return;
         }
+
+        if (bodyTracking == null)
+            bodyTracking = FindAnyObjectByType<BodyTracking>();
+
+        if (bodyTracking == null)
+            Debug.LogWarning("Player representation switcher could not find BodyTracking to control fire effects.", this);
 
         if (fireLinesObject == null || shadowLinesObject == null)
         {
@@ -166,6 +175,9 @@ public class BodySwitcher : MonoBehaviour
             fireHeadRenderer.enabled = useFireRepresentation;
         if (shadowHeadRenderer != null)
             shadowHeadRenderer.enabled = !useFireRepresentation;
+
+        if (bodyTracking != null)
+            bodyTracking.SetFireEffectsEnabled(useFireRepresentation);
     }
 
     private static void SetRenderersEnabled(LineRenderer[] renderers, bool isEnabled)
