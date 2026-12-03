@@ -308,7 +308,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8623124421304531062, guid: fe2282cfd984b8a468ecf81f8ad22f55, type: 3}
       propertyPath: treeWeight
-      value: 0.1
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 8623124421304531062, guid: fe2282cfd984b8a468ecf81f8ad22f55, type: 3}
+      propertyPath: saplingWeight
+      value: 0.03
       objectReference: {fileID: 0}
     - target: {fileID: 8623124421304531062, guid: fe2282cfd984b8a468ecf81f8ad22f55, type: 3}
       propertyPath: timelineSlider
@@ -376,7 +380,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 7b9d9629b8b5f4efc98c6570feeb1215, type: 3}
   - {fileID: 8300000, guid: 131420f044ac64741b97014c7d1008bb, type: 3}
   - {fileID: 8300000, guid: 7a055320407f546a9a5811fea0614b3d, type: 3}
-  crossfadeDuration: 10
+  crossfadeDuration: 5
   musicVolume: 1
 --- !u!4 &262662128
 Transform:
@@ -766,6 +770,10 @@ PrefabInstance:
       propertyPath: rainDropSprite
       value: 
       objectReference: {fileID: 21300000, guid: c1337bb39906e44148092b221e3b1725, type: 3}
+    - target: {fileID: 3435590327139436520, guid: 914323586c66faf4db990c4e43db9258, type: 3}
+      propertyPath: rainProtectionDuration
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 6024928264054393042, guid: 914323586c66faf4db990c4e43db9258, type: 3}
       propertyPath: m_LocalPosition.x
       value: 162.73097
@@ -1036,6 +1044,22 @@ PrefabInstance:
     - target: {fileID: 393099399487621944, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
       propertyPath: m_Name
       value: TreeBurning
+      objectReference: {fileID: 0}
+    - target: {fileID: 2861046437686746518, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3954508036725248397, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3954508036725248397, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3954508036725248397, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 3954508036725248397, guid: 89893839e4a2a4634b1a35400e07583e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1915,7 +1939,7 @@ MonoBehaviour:
   raisedThreshold: 0.05
   holdSeconds: 1
   plantingCooldown: 8
-  movementLimit: 0.5
+  movementLimit: 0.2
   sceneCamera: {fileID: 1353308593}
   plantingViewportY: 0.1
   placementPlaneZ: 0
@@ -1997,9 +2021,25 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: cf8e30fea907066499597765d3d3950b, type: 3}
     - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
+      propertyPath: fanVolume
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
       propertyPath: rainSound
       value: 
       objectReference: {fileID: 8300000, guid: 2696953a99f1a40e78291b0e0ee7c92c, type: 3}
+    - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
+      propertyPath: rainVolume
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
+      propertyPath: plantVolume
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1145095044423439575, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
+      propertyPath: burningVolume
+      value: 0.15
+      objectReference: {fileID: 0}
     - target: {fileID: 1697646837868576915, guid: 1eb5d142905c8444ea70ebb39ff29f7b, type: 3}
       propertyPath: m_Name
       value: AudioManager
